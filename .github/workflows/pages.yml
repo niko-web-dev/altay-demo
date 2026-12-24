@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Verify and unpack audited static release
         run: |
-          printf '%s  %s\n' 'f183cef9420390a0f63e312ab72e8c5318c4de4c622b9174c20f96c534c630ee' 'altay-demo-pages.tar.gz' | sha256sum --check --strict
+          printf '%s  %s\n' '6c39501785925661c60f0e1f0f67bd2959672195d72004681dd475f6e0272097' 'altay-demo-pages.tar.gz' | sha256sum --check --strict
           mkdir site
           tar --extract --gzip --file=altay-demo-pages.tar.gz --directory=site --no-same-owner --no-same-permissions
           test -f site/index.html
