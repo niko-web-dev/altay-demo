@@ -1,0 +1,41 @@
+name: Publish Altay demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'altay-demo-pages.tar.gz'
+      - '.github/workflows/pages.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: altay-demo-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout demo repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and unpack audited static release
+        run: |
+          printf '%s  %s\n' '0395e2f79dccccf093dab1a3b746ce8f94fa846e6b7c38cbf45012d797e92eb2' 'altay-demo-pages.tar.gz' | sha256sum --check --strict
+          mkdir site
+          tar --extract --gzip --file=altay-demo-pages.tar.gz --directory=site --no-same-owner --no-same-permissions
+          test -f site/index.html
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload only the static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          include-hidden-files: true
+      - name: Publish to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
